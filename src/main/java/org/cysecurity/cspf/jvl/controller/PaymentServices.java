@@ -2,8 +2,8 @@ package org.cysecurity.cspf.jvl.controller;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.Properties;
 import javax.servlet.http.HttpServletRequest;
 
@@ -40,8 +40,9 @@ public class PaymentServices {
     public String lookupCard(HttpServletRequest request) throws Exception {
         String cardId = request.getParameter("cardId");
         Connection conn = getDatabaseConnection();
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery("SELECT card_holder, last4 FROM cards WHERE id = '" + cardId + "'");
+        PreparedStatement stmt = conn.prepareStatement("SELECT card_holder, last4 FROM cards WHERE id = ?");
+        stmt.setString(1, cardId);
+        ResultSet rs = stmt.executeQuery();
         return rs.next() ? rs.getString("card_holder") + " ****" + rs.getString("last4") : null;
     }
 }
